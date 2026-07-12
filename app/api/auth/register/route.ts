@@ -8,17 +8,18 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
 
-    const validated = registerSchema.parse(body);
+    const { name, email, password } = registerSchema.parse(body);
 
     const { user, token } = await authService.register(
-      validated.name,
-      validated.email,
-      validated.password
+      name,
+      email,
+      password
     );
 
     const response = NextResponse.json(
       {
         success: true,
+        message: "User registered successfully.",
         user: {
           id: user.id,
           name: user.name,
@@ -37,15 +38,16 @@ export async function POST(request: NextRequest) {
     });
 
     return response;
-  } catch (error: any) {
+  } catch (error) {
+    console.error(error);
+
     return NextResponse.json(
       {
         success: false,
-        message: error.message,
+        message:
+          error instanceof Error ? error.message : "Something went wrong.",
       },
-      {
-        status: 400,
-      }
+      { status: 400 }
     );
   }
 }

@@ -1,7 +1,17 @@
+import Navbar from "@/components/layout/Navbar";
+import Hero from "@/components/home/Hero";
+import Features from "@/components/home/Features";
+import CTA from "@/components/home/CTA";
+import Footer from "@/components/layout/Footer";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen items-center justify-center">
-      <h1 className="text-5xl font-bold">nODAt</h1>
-    </main>
+    <>
+      <Navbar />
+      <Hero />
+      <Features />
+      <CTA />
+      <Footer />
+    </>
   );
 }
