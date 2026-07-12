@@ -16,7 +16,7 @@ export default function Header({
         </h1>
 
         <p className="mt-2 text-gray-500">
-          Here's what's happening today.
+          Here is what  happening today.
         </p>
       </div>
 
