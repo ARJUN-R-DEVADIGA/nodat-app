@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  password      String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  expensesPaid  Expense[]      @relation("PaidBy")
+  expenseSplits ExpenseSplit[]
+  profile       Profile?
+  ownedTrips    Trip[]         @relation("TripOwner")
+  memberships   TripMember[]
+}
+
+model Profile {
+  id         String  @id @default(cuid())
+  userId     String  @unique
+  bio        String?
+  avatar     String?
+  coverImage String?
+  location   String?
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Trip {
+  id          String       @id @default(cuid())
+  title       String
+  destination String
+  description String?
+  coverImage  String?
+  startDate   DateTime
+  endDate     DateTime
+  budget      Float?
+  ownerId     String
+  createdAt   DateTime     @default(now())
+  expenses    Expense[]
+  owner       User         @relation("TripOwner", fields: [ownerId], references: [id])
+  members     TripMember[]
+}
+
+model TripMember {
+  id       String   @id @default(cuid())
+  tripId   String
+  userId   String
+  role     TripRole @default(MEMBER)
+  joinedAt DateTime @default(now())
+  trip     Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, userId])
+}
+
+model Expense {
+  id        String           @id @default(cuid())
+  tripId    String
+  title     String
+  amount    Float
+  splitType ExpenseSplitType
+  paidById  String
+  createdAt DateTime         @default(now())
+  paidBy    User             @relation("PaidBy", fields: [paidById], references: [id])
+  trip      Trip             @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  splits    ExpenseSplit[]
+}
+
+model ExpenseSplit {
+  id        String           @id @default(cuid())
+  expenseId String
+  userId    String
+  amount    Float
+  status    SettlementStatus @default(PENDING)
+  expense   Expense          @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([expenseId, userId])
+}
+
+enum TripRole {
+  OWNER
+  MEMBER
+}
+
+enum ExpenseSplitType {
+  EQUAL
+  CUSTOM
+  PERCENTAGE
+}
+
+enum SettlementStatus {
+  PENDING
+  PAID
+}
